@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'preact/hooks';
 import { html, Sheet, Field, Empty, toast, errMsg, fmtDate, daysBetween, confirmBox } from '../ui.js';
-import { searchPlaces, googleMapsSearch, googleMapsDirections } from '../geo.js';
+import { searchPlaces, googleMapsSearch, mapsDirections } from '../geo.js';
 import { TRANSPORT_MODES, transportOf } from '../consts.js';
 import { dailyWeather, weatherIcon } from '../weather.js';
 import { itineraryText, itineraryImage, shareOrDownload } from '../export.js';
@@ -227,7 +227,7 @@ function StopForm({ app, item, days, onClose, onSaved }) {
     </${Sheet}>`;
 }
 
-// 時間軸上兩站之間的交通方式；上一站和這站都有座標時，可以點開 Google 地圖導航
+// 時間軸上兩站之間的交通方式；上一站和這站都有座標時，可以點開地圖導航（大陸用高德、其他用 Google）
 function TransportLeg({ item, prev }) {
   const t = transportOf(item.transport);
   const gmode = t ? t[3] : 'transit';
@@ -238,7 +238,7 @@ function TransportLeg({ item, prev }) {
       <div class="tl-leg-body">
         <span class="tl-leg-mode">${t ? `${t[1]} ${t[2]}` : '🧭'}</span>
         ${item.transport_note && html`<span class="tl-leg-note">${item.transport_note}</span>`}
-        ${canNav && html`<a class="tl-leg-nav" href=${googleMapsDirections(prev, item, gmode)} target="_blank" rel="noopener"
+        ${canNav && html`<a class="tl-leg-nav" href=${mapsDirections(prev, item, gmode)} target="_blank" rel="noopener"
           onClick=${e => e.stopPropagation()}>導航 ↗</a>`}
       </div>
     </div>`;

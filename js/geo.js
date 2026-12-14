@@ -1,6 +1,8 @@
-// 地點搜尋、路線（OSRM）、Google 地圖導航連結
+// 地點搜尋、路線（OSRM）、地圖導航連結（中國大陸用高德，其他地區用 Google 地圖）
 // 搜尋同時查三個免費服務再合併：Nominatim（OSM）、Photon（模糊搜尋）、日本國土地理院（日本地址）
 // 也可以直接輸入經緯度，或貼上 Google 地圖網址。
+
+import { inMainlandChina } from './china.js';
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 const lang = 'zh-TW,zh,en';
@@ -141,6 +143,41 @@ export function googleMapsPlace(p) {
 }
 
 export const googleMapsSearch = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q || '')}`;
+
+// 高德地圖網址（免費的 URI 連結，不需要 API key）；座標用 WGS-84（GPS），高德會自己換成它的座標系
+const AMAP = 'https://uri.amap.com';
+const amapCommon = { coordinate: 'wgs84', callnative: '1', src: 'trippals' };
+const qs = p => String(p).replace(/%2C/gi, ','); // 經緯度的逗號保持原樣，高德比較好讀
+const amapPt = (p, name) => [p.lng, p.lat, name].filter(v => v != null && v !== '').join(',');
+
+export function amapDirections(from, to, mode) {
+  const m = { foot: 'walk', bike: 'ride', car: 'car', transit: 'bus' }[mode] || 'bus';
+  const p = new URLSearchParams({ to: amapPt(to, to.name || to.title), mode: m, ...amapCommon });
+  if (from) p.set('from', amapPt(from, from.name || from.title));
+  return `${AMAP}/navigation?${qs(p)}`;
+}
+
+export function amapPlace(p) {
+  if (p.lat == null) return amapSearch(p.name);
+  const q = new URLSearchParams({ position: `${p.lng},${p.lat}`, name: p.name || p.title || '', ...amapCommon });
+  return `${AMAP}/marker?${qs(q)}`;
+}
+
+export function amapSearch(q, near) {
+  const p = new URLSearchParams({ keyword: q || '', ...amapCommon });
+  if (near?.lat != null) p.set('center', `${near.lng},${near.lat}`);
+  return `${AMAP}/search?${qs(p)}`;
+}
+
+// 依地點自動選地圖：在中國大陸 → 高德，其他（含台灣、港澳）→ Google
+export const useAmap = p => inMainlandChina(p);
+export const mapsName = p => (useAmap(p) ? '高德地圖' : 'Google 地圖');
+export const mapsShort = p => (useAmap(p) ? '高德' : 'G 地圖');
+export const mapsDirections = (from, to, mode) =>
+  (useAmap(to) ? amapDirections : googleMapsDirections)(from, to, mode);
+export const mapsPlace = p => (useAmap(p) ? amapPlace(p) : googleMapsPlace(p));
+// 只有文字（沒有座標）時，用 near（例如旅程的目的地）判斷在不在大陸
+export const mapsSearch = (q, near) => (useAmap(near) ? amapSearch(q, near) : googleMapsSearch(q));
 
 export const fmtDist = m => (m >= 1000 ? (m / 1000).toFixed(1) + ' 公里' : Math.round(m) + ' 公尺');
 export const fmtDur = s => {

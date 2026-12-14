@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { html, Segmented, toast, errMsg } from '../ui.js';
 import { TripMap, distMeters } from '../map.js';
-import { searchPlaces, reverseGeocode, route, googleMapsDirections, googleMapsPlace, TRAVEL_MODES, fmtDist, fmtDur } from '../geo.js';
+import { searchPlaces, reverseGeocode, route, mapsDirections, mapsPlace, mapsName, mapsShort, TRAVEL_MODES, fmtDist, fmtDur } from '../geo.js';
 import { catEmoji, MEMBER_COLORS } from '../consts.js';
 import { groupStops, stopLabel } from '../itin.js';
 import { NoResultTips } from './itinerary.js';
@@ -224,16 +224,16 @@ export function MapView({ app, visible }) {
               <button class="btn ghost sm" onClick=${addStop}>🗓️ 加入行程</button>`}
             ${card.kind === 'stop' && html`<button class="btn ghost sm" onClick=${() => app.go('itinerary')}>查看行程</button>`}
             <button class="btn ghost sm" onClick=${() => showRoute()}>🧭 路線</button>
-            <a class="btn ghost sm" href=${googleMapsPlace(card)} target="_blank" rel="noopener">G 地圖</a>
+            <a class="btn ghost sm" href=${mapsPlace(card)} target="_blank" rel="noopener">${mapsShort(card)}</a>
           </div>
           ${routeInfo && html`
             <div class="route-box">
               <${Segmented} value=${travel} options=${TRAVEL_MODES} onChange=${showRoute} />
               ${routeInfo.loading ? html`<div class="muted">規劃路線中…</div>`
-              : routeInfo.transit ? html`<div class="muted">大眾運輸路線請用 Google 地圖查看即時班次</div>`
+              : routeInfo.transit ? html`<div class="muted">大眾運輸路線請用${mapsName(card)}查看即時班次</div>`
               : html`<div class="route-sum">${fmtDist(routeInfo.distance)} · 約 ${fmtDur(routeInfo.duration)}</div>`}
-              <a class="btn primary sm block" target="_blank" rel="noopener" href=${googleMapsDirections(pos, card, travel)}>
-                用 Google 地圖導航 ↗</a>
+              <a class="btn primary sm block" target="_blank" rel="noopener" href=${mapsDirections(pos, card, travel)}>
+                用${mapsName(card)}導航 ↗</a>
             </div>`}
         </div>`}
     </div>`;

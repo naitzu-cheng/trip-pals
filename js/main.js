@@ -3,6 +3,7 @@ import { html, render, toast, errMsg, useOnline } from './ui.js';
 import { openLocal, openCloud, cloudConfigured, supabase } from './store.js';
 import { DEFAULT_AVATAR } from './avatar.js';
 import { distMeters } from './map.js';
+import { installAmapOpener } from './amap-open.js';
 import { AvatarEditor, AvatarPreview } from './views/avatar-editor.js';
 import { TripList } from './views/trips.js';
 import { MapView } from './views/map-view.js';
@@ -240,6 +241,7 @@ function OfflineBar() {
   return online ? null : html`<div class="offline-bar">📴 離線中：顯示的是上次存下來的資料，暫時不能修改</div>`;
 }
 
+installAmapOpener();
 render(html`<${App} />`, document.getElementById('app'));
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

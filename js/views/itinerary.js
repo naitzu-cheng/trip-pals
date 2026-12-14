@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'preact/hooks';
 import { html, Sheet, Field, Empty, toast, errMsg, fmtDate, daysBetween, confirmBox } from '../ui.js';
 import { searchPlaces, googleMapsSearch, mapsDirections } from '../geo.js';
+import { inMainlandChina } from '../china.js';
 import { TRANSPORT_MODES, transportOf } from '../consts.js';
 import { dailyWeather, weatherIcon } from '../weather.js';
 import { itineraryText, itineraryImage, shareOrDownload } from '../export.js';
@@ -133,14 +134,16 @@ export function PlaceSearch({ near, onPick, onQuery, fallback = '', placeholder 
     ${results && html`<div class="mini-results">
       ${results.map(r => html`<button type="button" class="result" onClick=${() => { onPick(r); setResults(null); setQ(''); }}>
         <b>${r.name}</b><small>${r.address}</small></button>`)}
-      <${NoResultTips} q=${q} empty=${!results.length} />
+      <${NoResultTips} q=${q} empty=${!results.length} near=${near} />
     </div>`}`;
 }
 
-export function NoResultTips({ q, empty }) {
+export function NoResultTips({ q, empty, near }) {
   return html`<div class="search-tips">
     ${empty && html`<div><b>找不到「${q}」</b></div>`}
-    <div>💡 日本地點用<b>日文或英文</b>比較準（名古屋駅、Nagoya Station）</div>
+    ${inMainlandChina(near)
+      ? html`<div>💡 大陸地址常查不到門牌號，改打<b>路名或地標</b>比較準（南京路步行街、外滩）</div>`
+      : html`<div>💡 日本地點用<b>日文或英文</b>比較準（名古屋駅、Nagoya Station）</div>`}
     <div>💡 也可以貼<b>經緯度</b>（例：35.3884, 136.9392）或 <b>Google 地圖網址</b></div>
     <a href=${googleMapsSearch(q)} target="_blank" rel="noopener">到 Google 地圖找 ↗（長按地點可複製經緯度）</a>
   </div>`;

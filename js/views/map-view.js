@@ -194,7 +194,7 @@ export function MapView({ app, visible }) {
 
           ${results.map(r => html`<button class="result" onClick=${() => pickResult(r)}>
             <b>${r.name}</b><small>${r.address}</small></button>`)}
-          <${NoResultTips} q=${q} empty=${!results.length} />
+          <${NoResultTips} q=${q} empty=${!results.length} near=${trip.center} />
           <button class="result close" onClick=${() => setResults(null)}>關閉</button>
         </div>`}
 

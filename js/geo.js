@@ -13,6 +13,7 @@ const km = (a, b) => {
     Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(toRad(b.lng - a.lng) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(s));
 };
+const inJapanish = p => p.lat > 20 && p.lat < 46 && p.lng > 122 && p.lng < 154 && !inMainlandChina(p);
 const valid = (lat, lng) => Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 
 // 「35.38, 136.94」或 Google 地圖網址 -> { lat, lng }
@@ -70,6 +71,25 @@ async function gsiJapan(q) {
   }));
 }
 
+// 中國大陸地址：OpenStreetMap 很少有門牌號，查不到時依序放寬
+// 「上海市黄浦区南京路步行街371号」→「上海市黄浦区南京路步行街」→「南京路步行街」
+const CN_PROV = /^(北京|上海|天津|重[庆慶]|香港|澳[门門]|\S{2,3}?(省|自治[区區]|特别行政[区區]))/;
+export function cnVariants(q) {
+  const out = [q];
+  const add = v => { v = v.trim(); if (v.length >= 2 && !out.includes(v)) out.push(v); };
+  const noNum = q.replace(/[（(][^）)]*[）)]/g, '').replace(/\d+(-\d+)?\s*[号號弄巷].*$/, '').replace(/\d+$/, '');
+  add(noNum);
+  let core = noNum;
+  for (let i = 0; i < 4; i++) {
+    const m = core.match(/^.+?(省|自治[区區]|市|[区區]|[县縣]|[镇鎮]|街道)(?=.{2,})/);
+    if (!m) break;
+    core = core.slice(m[0].length);
+    add(core);
+  }
+  return out;
+}
+const looksCN = (q, near) => (near && inMainlandChina(near)) || CN_PROV.test(q);
+
 export async function searchPlaces(raw, near) {
   const c = parseCoords(raw);
   if (c) return [{ name: `座標 ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`, address: '依經緯度標註', ...c }];
@@ -78,15 +98,25 @@ export async function searchPlaces(raw, near) {
   }
   const q = cleanQuery(raw);
   if (!q) return [];
-  const alt = jpVariant(q);
-  const looksJpAddress = /[都道府県市区町村郡]|丁目|番地?|\d+-\d+/.test(q);
   const safe = p => p.catch(() => []);
-  const lists = await Promise.all([
-    safe(nominatim(q, near)),
-    safe(photon(alt, near)),
-    alt !== q ? safe(photon(q, near)) : [],
-    looksJpAddress ? safe(gsiJapan(q)) : [],
-  ]);
+  let lists;
+  if (looksCN(q, near)) {
+    // 大陸：不查日本資料；完整地址查不到就逐步放寬
+    for (const v of cnVariants(q)) {
+      lists = await Promise.all([safe(nominatim(v, near)), safe(photon(v, near))]);
+      if (lists.flat().length) break;
+    }
+  } else {
+    const alt = jpVariant(q);
+    const looksJpAddress = /[都道府県市区町村郡]|丁目|番地?|\d+-\d+/.test(q);
+    lists = await Promise.all([
+      safe(nominatim(q, near)),
+      safe(photon(alt, near)),
+      alt !== q ? safe(photon(q, near)) : [],
+      // 日本地址資料：旅程不在日本附近（800 公里外）就不查
+      looksJpAddress && !(near && !inJapanish(near)) ? safe(gsiJapan(q)) : [],
+    ]);
+  }
   // 合併、去重（100 公尺內同名視為同一個）
   const out = [];
   for (const r of lists.flat()) {

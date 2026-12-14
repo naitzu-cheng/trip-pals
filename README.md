@@ -6,7 +6,7 @@
 
 | 需求 | 做法 |
 |---|---|
-| 1. 3D 角色＋地圖＋手機定位 | 自己搭配的 Q 版角色（髮型、眼睛、衣服、帽子、動物耳朵、眼鏡、背包、所有顏色），站在 **3D 建築地圖**上，跟著 GPS 走路（有走路動畫、會轉向）。可搜尋地點、規劃步行／自行車／開車路線，大眾運輸一鍵開 Google 地圖導航 |
+| 1. 3D 角色＋地圖＋手機定位 | 自己搭配的 Q 版角色（髮型、眼睛、衣服、帽子、動物耳朵、眼鏡、背包、所有顏色），站在 **3D 建築地圖**上，跟著 GPS 走路（有走路動畫、會轉向）。可搜尋地點、規劃步行／自行車／開車路線，大眾運輸一鍵開地圖導航（中國大陸自動改用高德地圖，其他地區用 Google 地圖） |
 | 2. 同行人分享行程＋行蹤 | 用 6 碼邀請碼加入旅程；**行程**大家共享、一起編輯；**位置**每個人自己決定要不要分享（預設關閉，關掉後位置資料會立刻刪除） |
 | 3. 標註地點＋想逛/想買/想參觀 | 地圖上點 📌 或搜尋後「加入我的地點」，每個地點可新增「想逛／想買／想參觀」，支援文字、圖片、網址、打勾。**只有自己看得到** |
 | 4. 多次旅遊 | 旅程列表，可以建立、編輯、刪除多趟旅程，旅程結束後保留成「回憶」 |
@@ -121,7 +121,7 @@ npx vercel trip-pals --prod
 | 3D 角色 | Three.js（用基本幾何形狀組成，不需要模型檔） |
 | 地點搜尋 | Nominatim（OpenStreetMap）＋ Photon（模糊搜尋）＋ 日本國土地理院（日本地址），也支援經緯度與 Google 地圖網址 |
 | 路線規劃 | OSRM（routing.openstreetmap.de） |
-| 大眾運輸 | 開啟 Google 地圖導航（深層連結） |
+| 大眾運輸 | 開啟 Google 地圖導航（深層連結）；中國大陸的地點改開高德地圖（uri.amap.com 免費連結，不需 API key） |
 | 天氣 | [Open-Meteo](https://open-meteo.com) |
 | 匯率 | [ExchangeRate-API 免費版](https://www.exchangerate-api.com/docs/free)（open.er-api.com） |
 | 票券掃描 | [Tesseract.js](https://tesseract.projectnaptha.com)（文字辨識）＋ [ZXing](https://github.com/zxing-js/library)（條碼），都在手機上執行 |
@@ -141,7 +141,8 @@ trip-pals/
 │  ├─ store.js           資料層（本機 IndexedDB / 雲端 Supabase 同一套 API）
 │  ├─ avatar.js          3D 角色產生器
 │  ├─ map.js             3D 地圖 + 角色圖層
-│  ├─ geo.js             搜尋、路線、Google 地圖連結
+│  ├─ geo.js             搜尋、路線、Google／高德地圖連結
+│  ├─ china.js           中國大陸範圍判斷（決定用高德還是 Google）
 │  ├─ money.js           記帳：匯率、分帳計算
 │  ├─ weather.js         每日天氣
 │  ├─ export.js          行程匯出成圖片／文字

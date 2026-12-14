@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'preact/hooks';
 import { html, Sheet, Field, Empty, ImagePicker, ImageGrid, Lightbox, Segmented, toast, errMsg, safeUrl, confirmBox } from '../ui.js';
 import { PLACE_CATS, ITEM_KINDS, catEmoji } from '../consts.js';
-import { googleMapsPlace } from '../geo.js';
+import { mapsPlace, mapsShort } from '../geo.js';
 
 export function PlacesView({ app }) {
   const { store, trip } = app;
@@ -109,7 +109,7 @@ function PlaceDetail({ app, place, items, onClose }) {
       : html`<div class="row gap wrap">
           <button class="btn ghost sm" onClick=${() => setEditingName(true)}>✎ 改名</button>
           <button class="btn ghost sm" onClick=${() => app.showOnMap(p)}>🗺️ 地圖</button>
-          <a class="btn ghost sm" href=${googleMapsPlace(p)} target="_blank" rel="noopener">G 地圖 ↗</a>
+          <a class="btn ghost sm" href=${mapsPlace(p)} target="_blank" rel="noopener">${mapsShort(p)} ↗</a>
           <button class="btn ghost sm danger-text" onClick=${delPlace}>刪除地點</button>
         </div>`}
       ${p.address && html`<div class="pc-addr">${p.address}</div>`}

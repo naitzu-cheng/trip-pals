@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'preact/hooks';
 import { html, Sheet, Field, Segmented, ImageGrid, Lightbox, Empty, toast, errMsg, confirmBox, fmtDate } from '../ui.js';
 import { catEmoji, ITEM_KINDS, NOTE_KINDS } from '../consts.js';
-import { googleMapsPlace } from '../geo.js';
+import { mapsPlace, mapsShort } from '../geo.js';
 import { AvatarPreview } from './avatar-editor.js';
 import { MEMBER_COLORS } from '../consts.js';
 import { distMeters } from '../map.js';
@@ -213,7 +213,7 @@ function FriendPrivate({ app, friend, name, onClose }) {
             <section class="item-sec" key=${p.id}>
               <h3>${catEmoji(p.category)} ${p.name}
                 ${p.lat != null && html` <button class="btn ghost sm" onClick=${() => { onClose(); app.showOnMap({ lat: p.lat, lng: p.lng, name: p.name, address: p.address, kind: 'new' }); }}>📍 地圖</button>`}
-                <a class="btn ghost sm" href=${googleMapsPlace(p)} target="_blank" rel="noopener">G 地圖 ↗</a>
+                <a class="btn ghost sm" href=${mapsPlace(p)} target="_blank" rel="noopener">${mapsShort(p)} ↗</a>
               </h3>
               ${!its.length && html`<div class="muted small">（沒有清單）</div>`}
               ${its.map(it => {

@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { html, Sheet, Field, Empty, ImageGrid, ImagePicker, Lightbox, toast, errMsg, fmtDate, confirmBox } from '../ui.js';
 import { BOOKING_KINDS, bookingKind } from '../consts.js';
-import { googleMapsSearch } from '../geo.js';
+import { mapsSearch } from '../geo.js';
 import { groupStops, stopLabel } from '../itin.js';
 import { compressImage } from '../images.js';
 import { scanImage, parseScan, FIELD_NAMES } from '../scan.js';
@@ -73,7 +73,7 @@ function BookingDetail({ app, b, stopName, copy, onClose, onEdit }) {
         <div class="muted">${label}</div>
         ${b.start_at && html`<div>🕒 ${fmtWhen(b.start_at)}${b.end_at ? ` → ${fmtWhen(b.end_at)}` : ''}</div>`}
         ${b.ref_code && html`<button class="ref-code big" onClick=${() => copy(b.ref_code)}>🔖 ${b.ref_code} <small>點一下複製</small></button>`}
-        ${b.place && html`<a href=${googleMapsSearch(b.place)} target="_blank" rel="noopener">📍 ${b.place} ↗</a>`}
+        ${b.place && html`<a href=${mapsSearch(b.place, app.trip?.center)} target="_blank" rel="noopener">📍 ${b.place} ↗</a>`}
         ${stopName && html`<div>🗓️ 對應行程：${stopName}</div>`}
         ${b.note && html`<div class="tl-note">${b.note}</div>`}
         <${ImageGrid} store=${app.store} images=${b.images} onOpen=${setBig} />

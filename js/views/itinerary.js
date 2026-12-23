@@ -6,6 +6,7 @@ import { TRANSPORT_MODES, transportOf } from '../consts.js';
 import { dailyWeather, weatherIcon } from '../weather.js';
 import { itineraryText, itineraryImage, shareOrDownload } from '../export.js';
 import { groupStops, stopLabel, saveOrder } from '../itin.js';
+import { ImportPdf } from './import-pdf.js';
 
 export function ItineraryView({ app, onOpenBooking }) {
   const { store, trip } = app;
@@ -13,6 +14,7 @@ export function ItineraryView({ app, onOpenBooking }) {
   const [bookings, setBookings] = useState([]);
   const [wx, setWx] = useState({});
   const [exporting, setExporting] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [edit, setEdit] = useState(null);
   const [sorting, setSorting] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -62,12 +64,13 @@ export function ItineraryView({ app, onOpenBooking }) {
           ${items.length > 1 && html`<button class=${'btn sm ' + (sorting ? 'primary' : 'ghost')} onClick=${() => setSorting(!sorting)}>
             ${sorting ? '✓ 完成' : '↕️ 排序'}</button>`}
           ${!sorting && items.length > 0 && html`<button class="btn ghost sm" onClick=${() => setExporting(true)}>📤 分享</button>`}
+          ${!sorting && html`<button class="btn ghost sm" onClick=${() => setImporting(true)}>📄 匯入</button>`}
           ${!sorting && html`<button class="btn primary sm" onClick=${() => setEdit({ day: days[0] || null })}>＋ 新增</button>`}
         </div>
       </div>
       ${store.mode === 'cloud' && html`<div class="hint">👥 行程會與同行人共享，大家都能一起編輯</div>`}
       ${sorting && html`<div class="hint">用 ▲▼ 調整順序，地圖上的編號會一起更新。要換到別天，點「完成」後點該行程修改日期。</div>`}
-      ${!items.length && html`<${Empty} icon="🗓️" text="還沒有行程。可以在這裡新增，或在地圖上搜尋地點後「加入行程」。" />`}
+      ${!items.length && html`<${Empty} icon="🗓️" text="還沒有行程。可以在這裡新增，或在地圖上搜尋地點後「加入行程」。已經有行程 PDF 的話，按「📄 匯入」就能整份帶進來。" />`}
       ${groups.map(g => html`
         <section class="day" key=${g.day || 'none'}>
           <div class="day-head">
@@ -105,6 +108,8 @@ export function ItineraryView({ app, onOpenBooking }) {
               </div>`)}
           </div>
         </section>`)}
+      ${importing && html`<${ImportPdf} app=${app} trip=${trip} onClose=${() => setImporting(false)}
+        onDone=${t => { setImporting(false); app.updateTrip(t); }} />`}
       ${exporting && html`<${ExportSheet} trip=${trip} groups=${groups} bookings=${bookings} onClose=${() => setExporting(false)} />`}
       ${edit && html`<${StopForm} app=${app} item=${edit} days=${days} onClose=${() => setEdit(null)}
         onSaved=${() => { setEdit(null); app.bump(); }} />`}

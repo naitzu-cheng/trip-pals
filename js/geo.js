@@ -8,7 +8,7 @@ const NOMINATIM = 'https://nominatim.openstreetmap.org';
 const lang = 'zh-TW,zh,en';
 
 const toRad = d => (d * Math.PI) / 180;
-const km = (a, b) => {
+export const km = (a, b) => {
   const s = Math.sin(toRad(b.lat - a.lat) / 2) ** 2 +
     Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(toRad(b.lng - a.lng) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(s));
@@ -28,43 +28,43 @@ export function parseCoords(text) {
 }
 
 // 中文常見寫法 -> 日文寫法（日本地圖資料多半是日文或英文）
-const jpVariant = q => q.replace(/(火車站|車站|站)$/, '駅').replace(/機場$/, '空港').replace(/捷運|地鐵/, '');
+export const jpVariant = q => q.replace(/(火車站|車站|站)$/, '駅').replace(/機場$/, '空港').replace(/捷運|地鐵/, '');
 
-const cleanQuery = q => q
+export const cleanQuery = q => q
   .replace(/〒?\s*\d{3}-?\d{4}/g, ' ') // 郵遞區號
   .replace(/^日本(国|國)?\s*/, '')
   .replace(/\s+/g, ' ')
   .trim();
 
-async function nominatim(q, near) {
+export async function nominatim(q, near) {
   const p = new URLSearchParams({ format: 'jsonv2', q, limit: '6', 'accept-language': lang });
   if (near) {
     const d = 0.5;
     p.set('viewbox', [near.lng - d, near.lat + d, near.lng + d, near.lat - d].join(','));
   }
   const r = await fetch(`${NOMINATIM}/search?${p}`);
-  if (!r.ok) return [];
+  if (!r.ok) throw new Error('HTTP ' + r.status);
   return (await r.json()).map(x => ({
-    name: x.name || x.display_name.split(',')[0], address: x.display_name, lat: +x.lat, lng: +x.lon,
+    name: x.name || x.display_name.split(',')[0], address: x.display_name, lat: +x.lat, lng: +x.lon, type: `${x.category || ''}/${x.type || ''}`,
   }));
 }
 
-async function photon(q, near) {
+export async function photon(q, near) {
   const p = new URLSearchParams({ q, limit: '6' });
   if (near) { p.set('lat', near.lat); p.set('lon', near.lng); }
   const r = await fetch(`https://photon.komoot.io/api/?${p}`);
-  if (!r.ok) return [];
+  if (!r.ok) throw new Error('HTTP ' + r.status);
   return (await r.json()).features.map(f => {
     const x = f.properties;
     const addr = [x.name, x.street && `${x.street}${x.housenumber || ''}`, x.locality || x.district, x.city, x.state, x.country]
       .filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ');
-    return { name: x.name || x.street || x.city, address: addr, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] };
+    return { name: x.name || x.street || x.city, address: addr, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], type: `${x.osm_key || ''}/${x.osm_value || ''}` };
   });
 }
 
-async function gsiJapan(q) {
+export async function gsiJapan(q) {
   const r = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`);
-  if (!r.ok) return [];
+  if (!r.ok) throw new Error('HTTP ' + r.status);
   return (await r.json()).slice(0, 5).map(f => ({
     name: f.properties.title, address: '日本 ' + f.properties.title + '（地址）',
     lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0],

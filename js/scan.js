@@ -88,6 +88,23 @@ async function readText(img, widths, onProgress) {
   }
 }
 
+// 一張畫布 → 文字（匯入 PDF 遇到掃描頁時用）
+export async function scanCanvas(canvas, onProgress = () => {}) {
+  const T = await import(TESSERACT);
+  const createWorker = T.createWorker || T.default?.createWorker;
+  const worker = await createWorker(['chi_tra', 'eng'], 1, {
+    workerPath: TESS_WORKER,
+    corePath: TESS_CORE,
+    logger: m => m.status === 'recognizing text' && onProgress(m.progress),
+  });
+  try {
+    const { data } = await worker.recognize(canvas);
+    return tidy(data.text || '');
+  } finally {
+    await worker.terminate();
+  }
+}
+
 function loadImg(url) {
   return new Promise((resolve, reject) => {
     const img = new Image();

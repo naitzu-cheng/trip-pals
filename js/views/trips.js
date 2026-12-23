@@ -2,6 +2,7 @@ import { useState, useEffect } from 'preact/hooks';
 import { html, Sheet, Field, Empty, toast, errMsg, fmtDate, confirmBox } from '../ui.js';
 import { searchPlaces } from '../geo.js';
 import { AvatarPreview } from './avatar-editor.js';
+import { ImportPdf } from './import-pdf.js';
 
 const EMOJIS = ['🧳', '🗼', '🏯', '🏝️', '🏔️', '🍜', '🎡', '🌸', '🍁', '❄️', '🏖️', '🚄'];
 const COLORS = ['#ffa8a8', '#ffd8a8', '#ffec99', '#b2f2bb', '#a5d8ff', '#d0bfff', '#fcc2d7', '#99e9f2'];
@@ -11,6 +12,7 @@ export function TripList({ app, onOpen }) {
   const [trips, setTrips] = useState(null);
   const [editing, setEditing] = useState(null);
   const [joining, setJoining] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const load = () => store.list('trips').then(t => setTrips(t.reverse())).catch(errMsg);
   useEffect(() => { load(); }, [store]);
@@ -30,6 +32,7 @@ export function TripList({ app, onOpen }) {
           <div class="hero-sub">下一趟要去哪裡呢？</div>
           <div class="row gap wrap">
             <button class="btn primary" onClick=${() => setEditing({})}>＋ 新旅程</button>
+            <button class="btn ghost" onClick=${() => setImporting(true)}>📄 匯入 PDF</button>
             ${store.mode === 'cloud' && html`<button class="btn ghost" onClick=${() => setJoining(true)}>🔑 用邀請碼加入</button>`}
           </div>
         </div>
@@ -54,6 +57,8 @@ export function TripList({ app, onOpen }) {
 
       ${editing && html`<${TripForm} app=${app} trip=${editing} onClose=${() => setEditing(null)}
         onSaved=${() => { setEditing(null); load(); }} />`}
+      ${importing && html`<${ImportPdf} app=${app} onClose=${() => setImporting(false)}
+        onDone=${t => { setImporting(false); onOpen(t); }} />`}
       ${joining && html`<${JoinForm} app=${app} onClose=${() => setJoining(false)}
         onJoined=${() => { setJoining(false); load(); }} />`}
     </div>`;

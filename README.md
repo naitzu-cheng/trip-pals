@@ -16,7 +16,8 @@
 | 8. 每日天氣 | 行程每一天旁邊顯示當地天氣、氣溫、降雨機率（出發前 16 天內才查得到） |
 | 9. 旅行回憶 | 📸 照片＋一句話，依日期排成時間軸，同行人一起記錄 |
 | 10. 分享行程 | 📤 把行程存成一張圖片，或複製成文字貼到 LINE，給沒裝 App 的人看 |
-| 11. 離線也能看 | 看過的行程、票券、記帳、圖片會存在手機裡，沒網路也打得開（離線時不能修改） |
+| 11. 匯入行程 PDF | 📄 選一份 PDF，自動拆成每天的行程和交通、行前注意事項放進筆記、必帶物品放進攜帶清單，並逐一找出地圖位置。找到的會核對名稱和距離，不確定的請你確認；找不到的可以開高德／Google 查，再貼經緯度或直接在地圖上點。可以建立新旅程，也可以加進現有的旅程。掃描檔會用文字辨識。PDF 只在裝置上處理，不會上傳 |
+| 12. 離線也能看 | 看過的行程、票券、記帳、圖片會存在手機裡，沒網路也打得開（離線時不能修改） |
 
 在電腦上測試時，可以按 🎮 **模擬模式**，點地圖讓角色走過去（不需要手機也能玩）。
 
@@ -125,6 +126,8 @@ npx vercel trip-pals --prod
 | 天氣 | [Open-Meteo](https://open-meteo.com) |
 | 匯率 | [ExchangeRate-API 免費版](https://www.exchangerate-api.com/docs/free)（open.er-api.com） |
 | 票券掃描 | [Tesseract.js](https://tesseract.projectnaptha.com)（文字辨識）＋ [ZXing](https://github.com/zxing-js/library)（條碼），都在手機上執行 |
+| 讀取 PDF | [PDF.js](https://mozilla.github.io/pdf.js/)，在手機上執行 |
+| 匯入時補查地點（選填） | 高德「Web 服務」key 或 Google Places API (New) key，在匯入畫面填寫，只存在自己的瀏覽器 |
 | 介面 | Preact + htm（不需要 build） |
 
 如果之後想改用 Google Maps 的地點資料或大眾運輸 API，需要申請 Google Maps Platform API key 並綁定帳單。可以改寫 `js/geo.js` 裡的 `searchPlaces` 和 `route` 函式。
@@ -147,6 +150,9 @@ trip-pals/
 │  ├─ weather.js         每日天氣
 │  ├─ export.js          行程匯出成圖片／文字
 │  ├─ scan.js            掃描票券截圖（文字辨識＋條碼）
+│  ├─ pdf-import.js      匯入 PDF：讀文字與表格，拆成行程／交通／筆記
+│  ├─ placefind.js       匯入時自動找地點、高德座標轉換
+│  ├─ hant.js            繁簡對照（只用來比對地名）
 │  ├─ images.js          上傳前壓縮圖片
 │  ├─ ui.js / consts.js  共用元件、常數
 │  └─ views/             各畫面

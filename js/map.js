@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { buildAvatar, addLights, disposeTree } from './avatar.js';
 
-const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
+export const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const AVATAR_PX = 70; // 角色在螢幕上大約的高度（像素）
 
 export function distMeters(a, b) {

@@ -11,32 +11,33 @@ const DAILY_LIMIT = Number(Deno.env.get('AVATAR_DAILY_LIMIT')) || 30;
 
 // 要和 js/avatar.js 的 OPTIONS 一致
 const OPTIONS: Record<string, [string, string][]> = {
-  look: [['3d', '3D 公仔'], ['paper', '2D 紙片']],
   hairStyle: [['bob', '妹妹頭'], ['short', '短髮'], ['messy', '亂翹'], ['spiky', '刺蝟頭'], ['curly', '泡泡捲'], ['braids', '麻花辮'], ['ponytail', '高馬尾'], ['lowtail', '低馬尾'], ['sidetail', '側馬尾'], ['pigtails', '低雙馬尾'], ['buns', '雙丸子'], ['bun', '丸子頭'], ['long', '長髮'], ['wavy', '大波浪'], ['bald', '光頭']],
   bangs: [['full', '齊瀏海'], ['wispy', '空氣瀏海'], ['middle', '中分八字'], ['side', '旁分斜瀏海'], ['none', '露額頭']],
-  eyes: [['bean', '豆豆眼'], ['doll', '娃娃眼'], ['sparkle', '閃亮大眼'], ['round', '圓眼'], ['lashes', '長睫毛'], ['dot', '小點眼'], ['happy', '笑眼'], ['wink', '眨眼'], ['sleepy', '瞇瞇眼'], ['sharp', '銳利']],
+  eyes: [['bean', '豆豆眼'], ['doll', '娃娃眼'], ['sparkle', '閃亮大眼'], ['round', '圓眼'], ['lashes', '長睫毛'], ['dot', '小點眼'], ['happy', '笑眼'], ['wink', '眨眼'], ['sleepy', '瞇瞇眼'], ['sharp', '銳利'], ['hollow', '幽靈大黑眼']],
   brows: [['none', '無'], ['thin', '細眉'], ['thick', '粗眉'], ['worried', '八字眉'], ['angry', '生氣眉']],
   nose: [['red', '紅鼻子'], ['dot', '小點'], ['button', '圓鼻'], ['animal', '動物鼻'], ['none', '無']],
   mouth: [['smile', '微笑'], ['grin', '開口笑'], ['cat', '貓嘴 ω'], ['tongue', '吐舌'], ['pout', '嘟嘴'], ['o', '驚訝'], ['flat', '平嘴']],
-  topStyle: [['blouse', '娃娃領寬袖'], ['tee', 'T 恤'], ['shirt', '襯衫'], ['hoodie', '帽T'], ['sweater', '針織毛衣'], ['jacket', '外套'], ['tank', '背心'], ['coat', '鋪棉大衣'], ['dress', '洋裝'], ['yukata', '浴衣']],
+  topStyle: [['blouse', '娃娃領寬袖'], ['tee', 'T 恤'], ['shirt', '襯衫'], ['hoodie', '帽T'], ['sweater', '針織毛衣'], ['jacket', '外套'], ['tank', '背心'], ['coat', '鋪棉大衣'], ['dress', '洋裝'], ['yukata', '浴衣'], ['ghost', '幽靈布']],
   bottomStyle: [['shorts', '短褲'], ['pants', '長褲'], ['overalls', '吊帶褲'], ['skirt', '短裙'], ['pinafore', '吊帶裙'], ['longskirt', '長裙'], ['ninja', '燈籠褲']],
   legwear: [['none', '無'], ['socks', '短襪'], ['knee', '及膝襪'], ['tights', '褲襪']],
   shoeStyle: [['maryjane', '娃娃鞋'], ['sneakers', '球鞋'], ['boots', '靴子'], ['furboots', '毛靴'], ['sandals', '涼鞋']],
-  hat: [['none', '無'], ['bow', '蝴蝶結'], ['beanie', '毛線帽'], ['cap', '棒球帽'], ['fluffy', '毛毛帽'], ['hood', '動物兜帽'], ['straw', '草帽'], ['beret', '貝雷帽']],
+  hat: [['none', '無'], ['bow', '蝴蝶結'], ['beanie', '毛線帽'], ['cap', '棒球帽'], ['fluffy', '毛毛帽'], ['hood', '動物兜帽'], ['straw', '草帽'], ['beret', '貝雷帽'], ['witch', '巫師帽']],
   ears: [['none', '無'], ['bunny', '兔耳髮箍'], ['cat', '貓耳髮箍'], ['bear', '熊耳髮箍'], ['fox', '狐狸耳'], ['sheep', '羊角']],
   tail: [['none', '無'], ['cat', '貓尾巴'], ['bunny', '兔尾巴'], ['bear', '熊尾巴'], ['fox', '狐狸尾巴']],
+  wings: [['none', '無'], ['fairy', '精靈翅膀']],
+  held: [['none', '無'], ['pumpkin', '南瓜籃']],
   glasses: [['none', '無'], ['round', '圓框'], ['sun', '墨鏡']],
   scarf: [['none', '無'], ['scarf', '圍巾'], ['mask', '忍者蒙面巾']],
   backpack: [['none', '無'], ['square', '方形背包'], ['bunny', '兔兔背包']],
 };
 const COLORS: Record<string, string> = {
   skin: '膚色', hair: '髮色', eyeColor: '眼睛顏色', top: '上衣顏色', bottom: '下身顏色（浴衣時是腰帶顏色）', legColor: '襪子顏色',
-  shoes: '鞋子顏色', hatColor: '帽子、蝴蝶結、髮箍顏色', scarfColor: '圍巾或蒙面巾顏色', backpackColor: '背包顏色',
+  shoes: '鞋子顏色', wingColor: '翅膀顏色', hatColor: '帽子、蝴蝶結、髮箍顏色', scarfColor: '圍巾或蒙面巾顏色', backpackColor: '背包顏色',
 };
 const FLAGS: Record<string, string> = { blush: '腮紅', camera: '脖子上掛相機' };
 const LABELS: Record<string, string> = {
-  look: '呈現方式', hairStyle: '髮型', bangs: '瀏海', eyes: '眼睛', brows: '眉毛', nose: '鼻子', mouth: '嘴巴', topStyle: '上衣',
-  bottomStyle: '下身', legwear: '襪子', shoeStyle: '鞋子', hat: '帽子', ears: '動物耳朵', tail: '尾巴', glasses: '眼鏡', scarf: '圍巾', backpack: '背包',
+  hairStyle: '髮型', bangs: '瀏海', eyes: '眼睛', brows: '眉毛', nose: '鼻子', mouth: '嘴巴', topStyle: '上衣',
+  bottomStyle: '下身', legwear: '襪子', shoeStyle: '鞋子', hat: '帽子', ears: '動物耳朵', tail: '尾巴', wings: '翅膀', held: '手上拿的', glasses: '眼鏡', scarf: '圍巾', backpack: '背包',
 };
 const KEYS = [...Object.keys(OPTIONS), ...Object.keys(COLORS), ...Object.keys(FLAGS)];
 
@@ -55,6 +56,7 @@ ${Object.entries(FLAGS).map(([k, l]) => `- ${k}：${l}`).join('\n')}
 
 搭配時要知道的事
 - dress、yukata、coat 是連身款，bottomStyle 不會顯示。
+- topStyle 選 ghost 是蓋著一塊布的幽靈，布的顏色是 top，會蓋住頭髮、下身、鞋子和尾巴，適合搭配 eyes 的 hollow。
 - hat 選 hood 時，兜帽上的耳朵用 ears 的選擇。
 - bunny、fox 的耳朵和尾巴有固定顏色；cat、bear 的耳朵和尾巴跟髮色 hair 一樣。
 - 整體風格是柔和、可愛的盲盒公仔，沒指定顏色時挑彼此協調的顏色。

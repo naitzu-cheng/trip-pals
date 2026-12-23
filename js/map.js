@@ -1,7 +1,6 @@
 // 3D 地圖：MapLibre（OpenFreeMap 免費圖資 + 3D 建築）＋ Three.js 角色圖層
 import * as THREE from 'three';
-import { addLights, disposeTree } from './avatar.js';
-import { buildCharacter } from './paper.js';
+import { buildAvatar, addLights, disposeTree } from './avatar.js';
 
 export const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const AVATAR_PX = 70; // 角色在螢幕上大約的高度（像素）
@@ -82,7 +81,7 @@ export class TripMap {
     }
     if (a.key !== key) {
       if (a.obj) { this.scene?.remove(a.obj); disposeTree(a.obj); }
-      a.obj = buildCharacter(avatar);
+      a.obj = buildAvatar(avatar);
       a.obj.rotation.y = a.heading;
       a.key = key;
       this.scene?.add(a.obj);
@@ -180,9 +179,7 @@ export class TripMap {
         a.walking = false;
       }
       if (a.obj) {
-        const rad = Math.PI / 180;
-        if (a.obj.userData.paper) a.obj.userData.faceCamera(a.heading, this.map.getBearing() * rad, this.map.getPitch() * rad);
-        else a.obj.rotation.y = a.heading;
+        a.obj.rotation.y = a.heading;
         a.obj.userData.update(t, a.walking);
       }
     }

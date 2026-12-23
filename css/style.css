@@ -197,8 +197,8 @@ textarea.input { resize: vertical; }
 .avatar-preview { width: 100%; touch-action: none; }
 .avatar-preview canvas { display: block; }
 .stage-btns { position: absolute; bottom: 10px; right: 10px; display: flex; gap: 6px; }
-.preset-btns { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
-.preset-btns .chip { padding: 3px 10px; font-size: .8rem; background: rgba(255,255,255,.85); }
+.preset-btns { position: absolute; top: 0; left: 0; right: 0; padding: 10px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.preset-btns .chip { flex: none; padding: 3px 10px; font-size: .8rem; background: rgba(255,255,255,.85); }
 .name-input { margin: 12px 0; text-align: center; font-weight: 800; font-size: 1.1rem; }
 .tabs-mini { display: flex; gap: 6px; margin-bottom: 10px; }
 .tabs-mini button { flex: 1; border: none; border-radius: 12px; padding: 8px; background: #f1ead8; font-weight: 700; }
@@ -208,7 +208,6 @@ textarea.input { resize: vertical; }
 .sticky-actions { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0; }
 .account { display: flex; flex-direction: column; gap: 10px; }
 
-.look-switch { margin: 12px 0 0; }
 .avatar-chat { background: #fff; border-radius: 18px; padding: 12px; margin-top: 12px; box-shadow: var(--shadow); }
 .chat-log { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .bubble { max-width: 85%; padding: 7px 12px; border-radius: 16px; font-size: .92rem; line-height: 1.5; overflow-wrap: anywhere; }

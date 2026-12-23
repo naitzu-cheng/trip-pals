@@ -7,7 +7,6 @@ import { hairGeometry, tieSpots, EAR } from './hair.js';
 import { headGeometries, maskGeometry, faceSurface, headSDF } from './sdf.js';
 
 export const DEFAULT_AVATAR = {
-  look: '3d',
   skin: '#ffe3d3',
   hair: '#7a4a35',
   hairStyle: 'bob',
@@ -30,6 +29,9 @@ export const DEFAULT_AVATAR = {
   hatColor: '#ff8fab',
   ears: 'none',
   tail: 'none',
+  wings: 'none',
+  wingColor: '#d0bfff',
+  held: 'none',
   glasses: 'none',
   scarf: 'none',
   scarfColor: '#ff6b6b',
@@ -47,29 +49,35 @@ export const PRESETS = {
   },
   bunny: { ...DEFAULT_AVATAR, hairStyle: 'curly', bangs: 'none', hair: '#c08457', ears: 'bunny', tail: 'bunny', topStyle: 'blouse', top: '#a5b4fc', bottomStyle: 'shorts', bottom: '#9fa8da', shoeStyle: 'boots', shoes: '#a0705a' },
   cat: { ...DEFAULT_AVATAR, hairStyle: 'bob', bangs: 'full', hair: '#e8857a', ears: 'cat', tail: 'cat', topStyle: 'shirt', top: '#ffd8a8', bottomStyle: 'pinafore', bottom: '#63e6be', shoeStyle: 'maryjane', shoes: '#ffd43b' },
+  ghost: { ...DEFAULT_AVATAR, topStyle: 'ghost', top: '#fff8ec', eyes: 'hollow', nose: 'none', mouth: 'grin', hat: 'witch', hatColor: '#6741d9', held: 'pumpkin' },
+  fairy: {
+    ...DEFAULT_AVATAR, hairStyle: 'buns', bangs: 'wispy', hair: '#f6e7b4', eyes: 'sparkle', eyeColor: '#9775fa', nose: 'dot',
+    topStyle: 'dress', top: '#d0bfff', shoes: '#ffffff', wings: 'fairy', wingColor: '#d0bfff',
+  },
 };
 
 // 新增選項時，也要加到 supabase/functions/avatar-chat/index.ts 的 OPTIONS，聊天捏角色才會認得
 export const OPTIONS = {
-  look: [['3d', '3D 公仔'], ['paper', '2D 紙片']],
   hairStyle: [['bob', '妹妹頭'], ['short', '短髮'], ['messy', '亂翹'], ['spiky', '刺蝟頭'], ['curly', '泡泡捲'], ['braids', '麻花辮'],
     ['ponytail', '高馬尾'], ['lowtail', '低馬尾'], ['sidetail', '側馬尾'], ['pigtails', '低雙馬尾'], ['buns', '雙丸子'], ['bun', '丸子頭'],
     ['long', '長髮'], ['wavy', '大波浪'], ['bald', '光頭']],
   bangs: [['full', '齊瀏海'], ['wispy', '空氣瀏海'], ['middle', '中分八字'], ['side', '旁分斜瀏海'], ['none', '露額頭']],
   eyes: [['bean', '豆豆眼'], ['doll', '娃娃眼'], ['sparkle', '閃亮大眼'], ['round', '圓眼'], ['lashes', '長睫毛'], ['dot', '小點眼'],
-    ['happy', '笑眼'], ['wink', '眨眼'], ['sleepy', '瞇瞇眼'], ['sharp', '銳利']],
+    ['happy', '笑眼'], ['wink', '眨眼'], ['sleepy', '瞇瞇眼'], ['sharp', '銳利'], ['hollow', '幽靈大黑眼']],
   brows: [['none', '無'], ['thin', '細眉'], ['thick', '粗眉'], ['worried', '八字眉'], ['angry', '生氣眉']],
   nose: [['red', '紅鼻子'], ['dot', '小點'], ['button', '圓鼻'], ['animal', '動物鼻'], ['none', '無']],
   mouth: [['smile', '微笑'], ['grin', '開口笑'], ['cat', '貓嘴 ω'], ['tongue', '吐舌'], ['pout', '嘟嘴'], ['o', '驚訝'], ['flat', '平嘴']],
   topStyle: [['blouse', '娃娃領寬袖'], ['tee', 'T 恤'], ['shirt', '襯衫'], ['hoodie', '帽T'], ['sweater', '針織毛衣'], ['jacket', '外套'],
-    ['tank', '背心'], ['coat', '鋪棉大衣'], ['dress', '洋裝'], ['yukata', '浴衣']],
+    ['tank', '背心'], ['coat', '鋪棉大衣'], ['dress', '洋裝'], ['yukata', '浴衣'], ['ghost', '幽靈布']],
   bottomStyle: [['shorts', '短褲'], ['pants', '長褲'], ['overalls', '吊帶褲'], ['skirt', '短裙'], ['pinafore', '吊帶裙'], ['longskirt', '長裙'], ['ninja', '燈籠褲']],
   legwear: [['none', '無'], ['socks', '短襪'], ['knee', '及膝襪'], ['tights', '褲襪']],
   shoeStyle: [['maryjane', '娃娃鞋'], ['sneakers', '球鞋'], ['boots', '靴子'], ['furboots', '毛靴'], ['sandals', '涼鞋']],
   hat: [['none', '無'], ['bow', '蝴蝶結'], ['beanie', '毛線帽'], ['cap', '棒球帽'], ['fluffy', '毛毛帽'], ['hood', '動物兜帽'],
-    ['straw', '草帽'], ['beret', '貝雷帽']],
+    ['straw', '草帽'], ['beret', '貝雷帽'], ['witch', '巫師帽']],
   ears: [['none', '無'], ['bunny', '兔耳髮箍'], ['cat', '貓耳髮箍'], ['bear', '熊耳髮箍'], ['fox', '狐狸耳'], ['sheep', '羊角']],
   tail: [['none', '無'], ['cat', '貓尾巴'], ['bunny', '兔尾巴'], ['bear', '熊尾巴'], ['fox', '狐狸尾巴']],
+  wings: [['none', '無'], ['fairy', '精靈翅膀']],
+  held: [['none', '無'], ['pumpkin', '南瓜籃']],
   glasses: [['none', '無'], ['round', '圓框'], ['sun', '墨鏡']],
   scarf: [['none', '無'], ['scarf', '圍巾'], ['mask', '忍者蒙面巾']],
   backpack: [['none', '無'], ['square', '方形背包'], ['bunny', '兔兔背包']],
@@ -79,11 +87,12 @@ export const PALETTE = {
   skin: ['#fff0e6', '#ffe0cc', '#f8cfae', '#e8b48a', '#c98d62', '#8d5b3e', '#ffffff', '#d3f9d8', '#d0ebff'],
   hair: ['#2b2b2b', '#6b4433', '#a0522d', '#e8b04a', '#f6e7b4', '#ffc2d1', '#b197fc', '#a5d8ff', '#f8f9fa', '#ff8787'],
   eyeColor: ['#5b7fd6', '#3b2a20', '#2b2b2b', '#3bc9db', '#51cf66', '#9775fa', '#f76707', '#f06595', '#adb5bd'],
-  top: ['#ff9aa2', '#ffe066', '#8ce99a', '#74c0fc', '#b197fc', '#fcc2d7', '#ffffff', '#495057', '#ffa94d', '#1c3d6e', '#a5d8ff', '#b2f2bb'],
+  top: ['#ff9aa2', '#ffe066', '#8ce99a', '#74c0fc', '#b197fc', '#fcc2d7', '#ffffff', '#495057', '#ffa94d', '#1c3d6e', '#a5d8ff', '#b2f2bb', '#fff8ec'],
   bottom: ['#9fb4ff', '#63e6be', '#6c8cff', '#343a40', '#868e96', '#f1f3f5', '#c9a227', '#2b8a3e', '#c2255c', '#a5d8ff', '#8d6e63', '#212529'],
   legColor: ['#ffffff', '#212529', '#ffc9c9', '#a5d8ff', '#e9ecef', '#d0bfff'],
   shoes: ['#a0522d', '#ffffff', '#343a40', '#ff8787', '#ffe066', '#74c0fc', '#8d6e63', '#96f2d7'],
-  hatColor: ['#ffffff', '#ffe066', '#ff8787', '#74c0fc', '#343a40', '#e8c07d', '#b197fc', '#96f2d7', '#fcc2d7'],
+  hatColor: ['#ffffff', '#ffe066', '#ff8787', '#74c0fc', '#343a40', '#e8c07d', '#b197fc', '#96f2d7', '#fcc2d7', '#6741d9'],
+  wingColor: ['#d0bfff', '#a5d8ff', '#fcc2d7', '#b2f2bb', '#ffec99', '#ffffff'],
   scarfColor: ['#ff6b6b', '#4dabf7', '#ffffff', '#343a40', '#ffd43b', '#69db7c'],
   backpackColor: ['#8ce99a', '#ffa94d', '#74c0fc', '#f783ac', '#343a40', '#ffe066', '#ffffff'],
 };
@@ -168,7 +177,7 @@ const rgba = (hex, a) => {
   return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`;
 };
 
-const SLEEVES = { tee: 'short', tank: 'none', shirt: 'long', blouse: 'wide', hoodie: 'long', sweater: 'long', jacket: 'long', coat: 'puffy', dress: 'puff', yukata: 'wide' };
+const SLEEVES = { tee: 'short', tank: 'none', shirt: 'long', blouse: 'wide', hoodie: 'long', sweater: 'long', jacket: 'long', coat: 'puffy', dress: 'puff', yukata: 'wide', ghost: 'wide' };
 const HEAD_SCALE = 0.85; // 頭部零件以「半徑約 0.28 的頭」設計
 // 身體比例：零件照「髖部在 0.235」設計，再整體壓矮（腿 × LEG_K、軀幹 × TRUNK_K）
 const HIP = 0.235, LEG_K = 0.66, TRUNK_K = 0.76;
@@ -214,8 +223,9 @@ export function buildAvatar(cfg = {}) {
   const root = new THREE.Group();
   const body = new THREE.Group(); // 走路時上下彈跳
   root.add(body);
-  const skin = skinMat(c.skin), top = fabric(c.top), bottom = fabric(c.bottom);
-  const onePiece = ['dress', 'yukata', 'coat'].includes(c.topStyle);
+  const ghost = c.topStyle === 'ghost'; // 蓋著一塊布：頭、手都是布的顏色，看不到頭髮和腳
+  const skin = skinMat(ghost ? c.top : c.skin), top = fabric(c.top), bottom = fabric(c.bottom);
+  const onePiece = ghost || ['dress', 'yukata', 'coat'].includes(c.topStyle);
 
   // 影子
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), basic(0x000000, { transparent: true, opacity: 0.2, depthWrite: false }));
@@ -248,6 +258,7 @@ export function buildAvatar(cfg = {}) {
     }
     pivot.add(legGroup, shoeGroup);
     addShoe(shoeGroup, c);
+    pivot.visible = !ghost;
     body.add(pivot);
     return pivot;
   });
@@ -277,8 +288,8 @@ export function buildAvatar(cfg = {}) {
   const sleeve = SLEEVES[c.topStyle];
   const arms = [1, -1].map(s => {
     const p = new THREE.Group();
-    p.position.set(s * 0.088, mapY(0.448), 0);
-    p.rotation.z = s * 0.72;
+    p.position.set(s * (ghost ? 0.16 : 0.088), mapY(0.448), ghost ? 0.03 : 0);
+    p.rotation.z = s * (ghost ? 1 : 0.72);
     p.scale.setScalar(0.88);
     p.add(mesh(sphere(0.037), sleeve === 'none' ? skin : top, [0, 0, 0]));
     p.add(mesh(capsule(0.03, 0.08), skin, [0, -0.06, 0]));
@@ -304,14 +315,14 @@ export function buildAvatar(cfg = {}) {
   head.scale.setScalar(HEAD_SCALE);
   body.add(head);
   head.add(new THREE.Mesh(headGeometries().head, skin));
-  for (const side of [-1, 1]) {
+  if (!ghost) for (const side of [-1, 1]) {
     head.add(mesh(sphere(0.072), skin, [side * EAR.x, EAR.y, EAR.z], [0.42, 1, 0.8], [0, side * -0.45, side * -0.15]));
     head.add(mesh(sphere(0.04), skinMat(shade(c.skin, -0.08)), [side * (EAR.x + 0.02), EAR.y + 0.003, EAR.z + 0.02], [0.22, 0.9, 0.65], [0, side * -0.45, side * -0.15]));
   }
   const face = addFace(head, c);
   if (c.nose === 'animal') head.add(mesh(sphere(0.025), vinyl('#3a2a2a', { roughness: 0.25 }), [0, -0.075, 0.262], [1.35, 0.85, 0.7]));
   if (c.nose === 'red') head.add(mesh(sphere(0.024), vinyl('#ff6b6b', { roughness: 0.3 }), [0, -0.07, 0.262], [1.15, 1, 0.75]));
-  addHair(head, c);
+  if (!ghost) addHair(head, c);
   addEars(head, c);
   addHat(head, c);
   addGlasses(head, c);
@@ -322,12 +333,21 @@ export function buildAvatar(cfg = {}) {
   }
   const before = new Set(body.children);
   addAccessories(body, c);
-  for (const ch of body.children) if (!before.has(ch) && ch.isMesh) bakeShorter(ch);
+  for (const ch of body.children) {
+    if (before.has(ch) || !ch.isMesh) continue;
+    const z = ch.position.z;
+    bakeShorter(ch);
+    if (ghost && Math.abs(z) > 0.02) ch.position.z = z < 0 ? -0.1 : 0.115; // 布比身體寬，背包和相機往外移
+  }
+  if (ghost) body.add(ghostSheet(fabric(c.top)));
+  const flap = c.wings === 'fairy' ? addWings(body, c, ghost ? -0.21 : -0.1) : null;
+  const basket = c.held === 'pumpkin' ? addPumpkin(arms[1]) : null;
 
   // 動畫：整隻手腳擺動
   let blinkAt = 2;
   const step = c.topStyle === 'yukata' || (c.bottomStyle === 'longskirt' && !onePiece) ? 0.5 : 1;
   root.userData.update = (t, walking) => {
+    flap?.(t, walking);
     if (walking) {
       const s = Math.sin(t * 10);
       legs[0].rotation.x = s * 0.5 * step;
@@ -345,12 +365,13 @@ export function buildAvatar(cfg = {}) {
       head.rotation.z = Math.sin(t * 1.2) * 0.04;
       body.scale.y = 1 + Math.sin(t * 2.2) * 0.006;
     }
+    if (ghost) body.position.y = 0.02 + Math.sin(t * (walking ? 5 : 2)) * 0.015; // 飄在空中
+    if (basket) basket.rotation.set(-arms[1].rotation.x * 0.7, 0, -arms[1].rotation.z); // 籃子保持直立
     const k = t - blinkAt;
     face.blink(k > 0 && k < 0.13);
     if (k > 0.13) blinkAt = t + 2 + Math.random() * 3;
   };
   root.userData.update(0, false);
-  root.userData.parts = { body, legs, arms, head, face }; // 給 paper.js 拆成紙片用
   root.userData.config = c;
   return root;
 }
@@ -482,6 +503,13 @@ function drawEye(g, x, y, side, kind, color) {
     g.beginPath(); g.ellipse(x, y, 25, 35, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = 'rgba(255,255,255,0.95)';
     g.beginPath(); g.ellipse(x + side * 7, y - 13, 6, 7.5, 0, 0, Math.PI * 2); g.fill();
+    return;
+  }
+  if (kind === 'hollow') {
+    g.fillStyle = '#1e1a1f';
+    g.beginPath(); g.ellipse(x, y, 46, 64, side * 0.12, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    g.beginPath(); g.ellipse(x - 12, y - 24, 9, 12, 0.3, 0, Math.PI * 2); g.fill();
     return;
   }
   if (kind === 'dot') {
@@ -852,6 +880,41 @@ function addHat(parent, c) {
     head.add(mesh(cyl(0.5, 0.5, 0.02, 40), straw, [0, 0.16, 0]));
     head.add(mesh(cyl(0.22, 0.26, 0.17, 32), straw, [0, 0.24, 0]));
     head.add(mesh(cyl(0.262, 0.262, 0.04, 32), fabric('#e03131'), [0, 0.18, 0]));
+  } else if (c.hat === 'witch') {
+    // 巫師帽：波浪寬帽簷 + 往旁邊彎折的尖帽身
+    const rings = [0.2, 0.26, 0.32, 0.36, 0.4, 0.44, 0.465];
+    const brim = lathe([...rings.map(r => [r, -0.011]), [0.473, 0], ...rings.reverse().map(r => [r, 0.011])], 64);
+    const bp = brim.attributes.position;
+    for (let i = 0; i < bp.count; i++) {
+      const x = bp.getX(i), z = bp.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x);
+      bp.setY(i, bp.getY(i) - Math.max(0, r - 0.32) * 0.42 + Math.max(0, r - 0.32) * 0.26 * Math.sin(a * 3 + 0.6));
+    }
+    brim.computeVertexNormals();
+    const g = new THREE.Group();
+    g.position.set(0, 0.205, -0.02);
+    g.rotation.set(-0.12, 0, 0.06);
+    g.add(new THREE.Mesh(brim, m));
+    const path = new THREE.CatmullRomCurve3([[0, -0.02, 0], [0, 0.12, 0], [0.02, 0.26, -0.01], [0.09, 0.37, -0.02], [0.19, 0.4, -0.02], [0.25, 0.35, -0.01]].map(p => new THREE.Vector3(...p)));
+    const R = [0.285, 0.23, 0.165, 0.11, 0.06, 0.02];
+    const cone = new THREE.TubeGeometry(path, 40, 1, 32, false);
+    const cp = cone.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i <= 40; i++) {
+      const u = i / 40, q = Math.min(4.999, u * 5), k = Math.floor(q);
+      const r = R[k] + (R[k + 1] - R[k]) * (q - k) + Math.sin(u * 26) * 0.005 * u; // 一點點皺褶
+      const o = path.getPointAt(u);
+      for (let j = 0; j <= 32; j++) {
+        const n = i * 33 + j;
+        v.fromBufferAttribute(cp, n).sub(o).multiplyScalar(r).add(o);
+        cp.setXYZ(n, v.x, v.y, v.z);
+      }
+    }
+    cone.computeVertexNormals();
+    g.add(new THREE.Mesh(cone, m));
+    g.add(mesh(sphere(0.022), m, [0.25, 0.35, -0.01]));
+    g.add(mesh(cyl(0.27, 0.291, 0.055, 40), fabric('#f08c2e'), [0, 0.035, 0]));
+    g.add(mesh(box(0.075, 0.07, 0.014), vinyl('#ffd43b', { roughness: 0.25 }), [0, 0.036, 0.285]));
+    g.add(mesh(box(0.042, 0.038, 0.018), fabric('#f08c2e'), [0, 0.036, 0.286]));
+    head.add(g);
   } else if (c.hat === 'beret') {
     head.add(mesh(sphere(0.3), m, [0.04, 0.2, -0.02], [1.1, 0.35, 1.1], [0, 0, -0.25]));
     head.add(mesh(cyl(0.012, 0.012, 0.05, 6), m, [0.02, 0.32, -0.02]));
@@ -905,7 +968,7 @@ function addAccessories(body, c) {
   }
   if (c.scarf === 'scarf') {
     const sc = fabric(c.scarfColor);
-    body.add(mesh(torus(0.056, 0.024), sc, [0, 0.493, 0.003], [1.1, 1, 1], [Math.PI / 2, 0, 0]));
+    body.add(mesh(torus(c.topStyle === 'ghost' ? 0.205 : 0.056, 0.024), sc, [0, 0.493, 0.003], [1.1, 1, 1], [Math.PI / 2, 0, 0]));
     body.add(mesh(box(0.035, 0.09, 0.012), sc, [0.035, 0.43, 0.088], [1, 1, 1], [0.1, 0, 0.12]));
   } else if (c.scarf === 'mask') {
     const sc = fabric(c.scarfColor);
@@ -921,7 +984,7 @@ function addAccessories(body, c) {
 }
 
 function addTail(body, c) {
-  if (c.tail === 'none') return;
+  if (c.tail === 'none' || c.topStyle === 'ghost') return;
   const color = c.tail === 'fox' ? vinyl('#ff922b') : c.tail === 'bunny' ? fur('#ffffff') : vinyl(c.hair, { roughness: 0.5 });
   if (c.tail === 'bunny') {
     body.add(mesh(fluffy(new THREE.IcosahedronGeometry(0.04, 4), 0.006, 110), color, [0, 0.21, -0.1]));
@@ -938,6 +1001,88 @@ function addTail(body, c) {
     const end = pts[pts.length - 1];
     body.add(mesh(sphere(c.tail === 'fox' ? 0.04 : r), c.tail === 'fox' ? fur('#ffffff') : color, end));
   }
+}
+
+/* ---------------- 幽靈布、翅膀、南瓜籃（座標已是壓矮後的比例） ---------------- */
+function ghostSheet(material) {
+  // 從下巴垂到地面的布：越往下皺褶越深，下襬波浪狀
+  const curve = new THREE.SplineCurve([[0.195, 0.52], [0.214, 0.46], [0.208, 0.4], [0.2, 0.32], [0.202, 0.22], [0.215, 0.13], [0.24, 0.05], [0.26, 0.025]].map(p => new THREE.Vector2(...p)));
+  const geo = new THREE.LatheGeometry(curve.getPoints(36), 96);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x);
+    const k = Math.max(0, (0.4 - y) / 0.375) ** 1.5; // 0 = 領口、1 = 下襬
+    const s = 1 + k * (0.09 * Math.sin(a * 8) + 0.04 * Math.sin(a * 5 + 1));
+    p.setXYZ(i, x * s, y + k * 0.018 * Math.cos(a * 8), z * s);
+  }
+  geo.computeVertexNormals();
+  // 圓周的頭尾接縫：兩邊法線取平均，才不會看到一條線
+  const n = geo.attributes.normal, rows = 37, last = 96 * rows;
+  for (let j = 0; j < rows; j++) {
+    const v = new THREE.Vector3().fromBufferAttribute(n, j).add(new THREE.Vector3().fromBufferAttribute(n, last + j)).normalize();
+    n.setXYZ(j, v.x, v.y, v.z);
+    n.setXYZ(last + j, v.x, v.y, v.z);
+  }
+  material.side = THREE.DoubleSide;
+  return new THREE.Mesh(geo, material);
+}
+
+function addWings(body, c, z) {
+  const film = new THREE.MeshStandardMaterial({
+    color: c.wingColor, emissive: c.wingColor, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.1,
+    transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false,
+  });
+  const vein = vinyl(shade(c.wingColor, 0.12), { roughness: 0.25 });
+  // 每片翅膀：外框的控制點（從翅根出發再回來）與翅脈的終點
+  const UPPER = [[0, 0], [0.1, 0.17], [0.25, 0.3], [0.35, 0.29], [0.34, 0.17], [0.22, 0.05]];
+  const LOWER = [[0, 0], [0.13, 0.01], [0.24, -0.04], [0.27, -0.13], [0.2, -0.19], [0.09, -0.12]];
+  const wings = [-1, 1].map(side => {
+    const g = new THREE.Group();
+    g.position.set(side * 0.025, 0.3, z);
+    g.scale.set(side * 1.15, 1.15, 1);
+    for (const [pts, tips] of [[UPPER, [[0.3, 0.27], [0.31, 0.18]]], [LOWER, [[0.23, -0.07], [0.18, -0.15]]]]) {
+      const outline = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0)), true);
+      const shape = new THREE.Shape(outline.getPoints(48).map(p => new THREE.Vector2(p.x, p.y)));
+      g.add(new THREE.Mesh(new THREE.ShapeGeometry(shape), film));
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(outline, 64, 0.004, 6, true), vein));
+      for (const [x, y] of tips) {
+        const line = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(x * 0.45, y * 0.62, 0), new THREE.Vector3(x, y, 0));
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(line, 20, 0.0025, 6, false), vein));
+      }
+    }
+    body.add(g);
+    return g;
+  });
+  return (t, walking) => wings.forEach((g, i) => {
+    const open = 0.35 + Math.sin(t * (walking ? 12 : 3)) * (walking ? 0.3 : 0.14); // 往後收的角度
+    g.rotation.y = (i ? 1 : -1) * open;
+  });
+}
+
+function addPumpkin(arm) {
+  const orange = vinyl('#ff8c2b', { roughness: 0.5 }), dark = basic('#3b1f12');
+  const hang = new THREE.Group(); // 掛在手上，旋轉中心就是握把
+  hang.position.set(0, -0.125, 0.01);
+  arm.add(hang);
+  hang.add(mesh(torus(0.056, 0.005, Math.PI), vinyl('#5c4033'), [0, -0.055, 0]));
+  const pot = new THREE.Group();
+  pot.position.y = -0.105;
+  hang.add(pot);
+  for (let i = 0; i < 8; i++) { // 一瓣一瓣
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    pot.add(mesh(sphere(0.036), orange, [Math.sin(a) * 0.036, 0, Math.cos(a) * 0.036], [1, 1.4, 1]));
+  }
+  pot.add(mesh(cyl(0.05, 0.05, 0.008), dark, [0, 0.044, 0]));
+  [[-0.02, 0.01, '#fff3bf'], [0.02, 0.005, '#ff6b6b'], [0, -0.02, '#74c0fc'], [0.002, 0.022, '#ffd43b']]
+    .forEach(([x, z, col]) => pot.add(mesh(sphere(0.015, 16, 12), vinyl(col), [x, 0.052, z]))); // 糖果
+  // 南瓜臉
+  const tri = (w, h) => new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-w, 0), new THREE.Vector2(w, 0), new THREE.Vector2(0, h)]));
+  for (const s of [-1, 1]) pot.add(mesh(tri(0.011, 0.018), dark, [s * 0.021, 0.006, 0.0725], [1, 1, 1], [0, s * 0.3, 0]));
+  const grin = new THREE.Shape();
+  grin.moveTo(-0.03, -0.004);
+  [[-0.014, -0.011], [-0.008, -0.004], [0.0, -0.012], [0.008, -0.004], [0.014, -0.011], [0.03, -0.004], [0.016, -0.026], [0, -0.031], [-0.016, -0.026]].forEach(p => grin.lineTo(...p));
+  pot.add(mesh(new THREE.ShapeGeometry(grin), dark, [0, 0, 0.0745]));
+  return hang;
 }
 
 /* ---------------- 燈光 ---------------- */

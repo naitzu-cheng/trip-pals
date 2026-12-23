@@ -189,7 +189,7 @@ export function findTransport(text) {
 }
 // 一整行都在講怎麼移動：「↓ 步行 10 分鐘」「交通：搭地鐵銀座線到上野」
 function transportLine(s) {
-  const t = s.replace(BULLET_RE, '').replace(/^[↓→⬇➡🚶🚇🚌🚕🚆🚄🚗✈️\s]+/u, '');
+  const t = s.replace(/[｜　]+/g, ' ').replace(BULLET_RE, '').replace(/^[↓→⬇➡🚶🚇🚌🚕🚆🚄🚗✈️\s]+/u, '');
   const m = t.match(/^(?:交通(?:方式)?|怎麼去|移動|前往方式)\s*[:：]\s*(.+)/);
   if (m) return { mode: findTransport(m[1]) || 'other', note: m[1] };
   if (t.length > 60 || headTime(t)) return null;
@@ -205,13 +205,23 @@ function transportClause(text) {
 }
 
 /* ---------- 表格 ---------- */
+// 用 Tab 或空格對齊的行程，看起來像表格；但中間的「Day 2　12/28」和「交通：…」不是儲存格
+// （日期總覽表的每一列也以日期開頭，差別在下一行不是時間）
+function breaksTable(lines, i, x0 = lines[i].segs[0].x) {
+  const l = lines[i], next = lines[i + 1];
+  if (Math.abs(l.segs[0].x - x0) > 4) return false; // 要從最左邊那一欄開始，不是格子裡的換行
+  if (l.segs.some(s => headTime(s.s))) return false;
+  if (dayHead(l.text)) return !!next && Math.abs(next.segs[0].x - x0) < 4 && (!!headTime(next.segs[0].s) || !!transportLine(next.text));
+  return /^(交通|↓|⬇|→|➡)/.test(l.text) && !!transportLine(l.text);
+}
 // 從 i 開始是不是表格：這行有兩欄以上，而且附近還有一行的欄位對得上
 function tableAt(lines, i) {
   const a = lines[i];
-  if (a.segs.length < 2) return null;
+  if (a.segs.length < 2 || breaksTable(lines, i)) return null;
   const cols = a.segs.map(s => s.x);
   for (let k = i + 1; k < Math.min(lines.length, i + 13); k++) {
     const b = lines[k];
+    if (breaksTable(lines, k, cols[0])) break;
     if (b.page !== a.page && b.page !== a.page + 1) break;
     if (b.segs.length === 1 && colOf(cols, b.segs[0]) < 0) break;
     const hit = b.segs.filter(s => cols.some(x => Math.abs(x - s.x) < 4)).length;
@@ -248,6 +258,7 @@ function readTable(lines, i, cols) {
   for (; j < lines.length; j++) {
     const l = cut(lines[j]), prev = body.at(-1);
     if (j > i && l.text === head) continue; // 換頁重複的表頭
+    if (j > i && breaksTable(lines, j, cols[0])) break;
     if (prev && l.page === prev.page && l.y - prev.y > l.h * 5) break;
     const c = l.segs.map(s => colOf(cols, s));
     if (c.every(k => k < 0)) {

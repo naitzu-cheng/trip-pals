@@ -89,7 +89,7 @@ export function makeHairSDF(c) {
   const hatted = ['fluffy', 'beanie', 'hood', 'cap'].includes(c.hat);
   const T = hatted ? 0.012 : 0.028;
   const tails = (TAILS[c.hairStyle] || []).map(t => {
-    if (hatted || c.hat === 'beret' || c.hat === 'straw') {
+    if (hatted || c.hat === 'beret' || c.hat === 'straw' || c.hat === 'witch') {
       if (c.hairStyle === 'ponytail') return [V(0, 0.02, -0.29), V(0, -0.12, -0.38), V(0.01, -0.4, -0.33), 0.08, 0.066, 0.025];
     }
     return t;
@@ -162,7 +162,8 @@ const CACHE = new Map();
 export function hairGeometry(c) {
   if (c.hairStyle === 'bald') return null;
   const hatted = ['fluffy', 'beanie', 'hood', 'cap'].includes(c.hat);
-  const key = [c.hairStyle, c.bangs, hatted].join('|');
+  const brim = ['beret', 'straw', 'witch'].includes(c.hat); // 這些帽子會讓高馬尾往下移
+  const key = [c.hairStyle, c.bangs, hatted, brim && c.hairStyle === 'ponytail'].join('|');
   if (CACHE.has(key)) return CACHE.get(key);
   const sdf = makeHairSDF(c);
   const low = TAILS[c.hairStyle] || ['long', 'wavy', 'braids'].includes(c.hairStyle) ? -0.66 : -0.3;
@@ -187,7 +188,7 @@ export function hairGeometry(c) {
 // 髮圈 / 髮飾的位置（給 avatar.js 加小裝飾用）
 export function tieSpots(c) {
   if (c.hairStyle === 'braids') return BRAIDS.map(b => ({ p: b[b.length - 1][0].clone().add(V(0, -0.03, 0)), dir: V(0, 1, 0), r: 0.03 }));
-  const hatted = ['fluffy', 'beanie', 'hood', 'cap', 'beret', 'straw'].includes(c.hat);
+  const hatted = ['fluffy', 'beanie', 'hood', 'cap', 'beret', 'straw', 'witch'].includes(c.hat);
   return (TAILS[c.hairStyle] || []).map(t => {
     if (hatted && c.hairStyle === 'ponytail') t = [V(0, 0.02, -0.29), V(0, -0.12, -0.38)];
     const dir = t[1].clone().sub(t[0]).normalize();

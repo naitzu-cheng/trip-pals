@@ -3,8 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { html, Segmented, toast, errMsg } from '../ui.js';
-import { addLights, disposeTree, normalize, OPTIONS, PALETTE, PRESETS } from '../avatar.js';
-import { buildCharacter } from '../paper.js';
+import { buildAvatar, addLights, disposeTree, normalize, OPTIONS, PALETTE, PRESETS } from '../avatar.js';
 import { AvatarChat } from './avatar-chat.js';
 
 export function AvatarPreview({ config, height = 260, spin = true, walking = false }) {
@@ -66,15 +65,15 @@ export function AvatarPreview({ config, height = 260, spin = true, walking = fal
   useEffect(() => {
     const s = st.current;
     if (s.avatar) { s.scene.remove(s.avatar); disposeTree(s.avatar); }
-    s.avatar = buildCharacter(config);
+    s.avatar = buildAvatar(config);
     s.scene.add(s.avatar);
-    // 紙片只有正面好看：不自動旋轉，也不讓人轉到背後
-    const paper = !!s.avatar.userData.paper;
-    s.controls.autoRotate = spin && !paper;
-    s.controls.minAzimuthAngle = paper ? -0.9 : -Infinity;
-    s.controls.maxAzimuthAngle = paper ? 0.9 : Infinity;
-    if (paper && !s.paper) s.camera.position.set(0, 0.62, 1.95);
-    s.paper = paper;
+    // 巫師帽很高，鏡頭退後一點才不會被切掉
+    const tall = config?.hat === 'witch';
+    if (tall !== !!s.tall) {
+      s.controls.target.y = tall ? 0.56 : 0.4;
+      s.camera.position.set(0, tall ? 0.78 : 0.62, tall ? 2.6 : 1.95);
+      s.tall = tall;
+    }
   }, [JSON.stringify(config)]);
   useEffect(() => { st.current.walking = walking; }, [walking]);
   return html`<div class="avatar-preview" ref=${host} style=${{ height }}></div>`;
@@ -84,10 +83,11 @@ const SECTIONS = [
   ['臉', [['skin', '膚色', 'color'], ['eyes', '眼睛'], ['eyeColor', '眼睛顏色', 'color'], ['brows', '眉毛'],
     ['nose', '鼻子'], ['mouth', '嘴巴'], ['blush', '腮紅', 'bool']]],
   ['頭髮', [['hairStyle', '髮型'], ['bangs', '瀏海'], ['hair', '髮色', 'color']]],
-  ['衣服', [['topStyle', '上衣'], ['top', '上衣顏色', 'color'], ['bottomStyle', '下身'], ['bottom', '下身顏色（浴衣＝腰帶顏色）', 'color'],
+  ['衣服', [['topStyle', '上衣'], ['top', '上衣顏色（幽靈布也是這個）', 'color'], ['bottomStyle', '下身'], ['bottom', '下身顏色（浴衣＝腰帶顏色）', 'color'],
     ['legwear', '襪子 / 褲襪'], ['legColor', '襪子顏色', 'color']]],
   ['鞋子', [['shoeStyle', '款式'], ['shoes', '鞋子顏色', 'color']]],
-  ['配件', [['hat', '帽子'], ['hatColor', '帽子顏色', 'color'], ['ears', '動物耳朵（兜帽也會用這個）'], ['tail', '尾巴'], ['glasses', '眼鏡'],
+  ['配件', [['hat', '帽子'], ['hatColor', '帽子顏色', 'color'], ['ears', '動物耳朵（兜帽也會用這個）'], ['tail', '尾巴'], ['wings', '翅膀'], ['wingColor', '翅膀顏色', 'color'],
+    ['held', '手上拿的'], ['glasses', '眼鏡'],
     ['scarf', '圍巾'], ['scarfColor', '圍巾顏色', 'color'], ['backpack', '背包'], ['backpackColor', '背包顏色', 'color'],
     ['camera', '相機', 'bool']]],
 ];
@@ -102,8 +102,8 @@ export function AvatarEditor({ initial, name: initialName, cloud, onSave, onCanc
 
   const random = () => {
     const pick = a => a[Math.floor(Math.random() * a.length)];
-    const next = { look: cfg.look };
-    for (const [k, opts] of Object.entries(OPTIONS)) if (k !== 'look') next[k] = pick(opts)[0];
+    const next = {};
+    for (const [k, opts] of Object.entries(OPTIONS)) next[k] = pick(opts)[0];
     for (const [k, cols] of Object.entries(PALETTE)) next[k] = pick(cols);
     next.blush = Math.random() > 0.3;
     next.camera = Math.random() > 0.7;
@@ -117,7 +117,7 @@ export function AvatarEditor({ initial, name: initialName, cloud, onSave, onCanc
     setSaving(false);
   };
 
-  const preset = p => setCfg(c => normalize({ ...PRESETS[p], look: c.look }));
+  const preset = p => setCfg(normalize(PRESETS[p]));
 
   const items = SECTIONS.find(s => s[0] === tab)[1];
   return html`
@@ -129,13 +129,14 @@ export function AvatarEditor({ initial, name: initialName, cloud, onSave, onCanc
           <button class="chip" onClick=${() => preset('boy')}>👦 男生</button>
           <button class="chip" onClick=${() => preset('bunny')}>🐰 兔兔</button>
           <button class="chip" onClick=${() => preset('cat')}>🐱 貓貓</button>
+          <button class="chip" onClick=${() => preset('ghost')}>👻 幽靈</button>
+          <button class="chip" onClick=${() => preset('fairy')}>🧚 精靈</button>
         </div>
         <div class="stage-btns">
           <button class="chip" onClick=${random}>🎲 隨機</button>
           <button class=${'chip' + (walk ? ' on' : '')} onClick=${() => setWalk(w => !w)}>🚶 走路</button>
         </div>
       </div>
-      <div class="look-switch"><${Segmented} value=${cfg.look} options=${OPTIONS.look} onChange=${v => set('look', v)} /></div>
       ${window.TRIPPALS_CONFIG?.AVATAR_CHAT && html`<${AvatarChat} cloud=${cloud} config=${cfg} name=${name}
         onChange=${(next, newName) => { setCfg(normalize(next)); setName(newName); }} />`}
       <input class="input name-input" placeholder="角色名字" value=${name} maxlength="16"
@@ -161,7 +162,9 @@ export function AvatarEditor({ initial, name: initialName, cloud, onSave, onCanc
             : html`<div class="chips wrap tight">${OPTIONS[key].map(([v, l]) => html`
                 <button class=${'chip' + (cfg[key] === v ? ' on' : '')} onClick=${() => set(key, v)}>${l}</button>`)}</div>
               ${key === 'bottomStyle' && (cfg.topStyle === 'dress' || cfg.topStyle === 'yukata') &&
-                html`<div class="muted small">（洋裝、浴衣是連身款，不會顯示下身）</div>`}`}
+                html`<div class="muted small">（洋裝、浴衣是連身款，不會顯示下身）</div>`}
+              ${key === 'topStyle' && cfg.topStyle === 'ghost' &&
+                html`<div class="muted small">（幽靈布會蓋住頭髮、下身、鞋子和尾巴）</div>`}`}
           </div>`)}
       </div>
       <div class="row gap end sticky-actions">

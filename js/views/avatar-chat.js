@@ -4,7 +4,7 @@ import { html } from '../ui.js';
 import { supabase } from '../store.js';
 import { DEFAULT_AVATAR, OPTIONS, PALETTE } from '../avatar.js';
 
-const IDEAS = ['短髮戴圓框眼鏡的背包客', '粉紅色系的兔兔女孩', '穿浴衣去京都玩', '像忍者一樣帥', '變成紙片人'];
+const IDEAS = ['短髮戴圓框眼鏡的背包客', '粉紅色系的兔兔女孩', '穿浴衣去京都玩', '像忍者一樣帥', '提南瓜籃的小幽靈'];
 
 // AI 的回覆也要檢查：只收認得的欄位和合法的值
 export function cleanChanges(list) {

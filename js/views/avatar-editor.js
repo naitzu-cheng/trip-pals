@@ -136,8 +136,8 @@ export function AvatarEditor({ initial, name: initialName, cloud, onSave, onCanc
         </div>
       </div>
       <div class="look-switch"><${Segmented} value=${cfg.look} options=${OPTIONS.look} onChange=${v => set('look', v)} /></div>
-      <${AvatarChat} cloud=${cloud} config=${cfg} name=${name}
-        onChange=${(next, newName) => { setCfg(normalize(next)); setName(newName); }} />
+      ${window.TRIPPALS_CONFIG?.AVATAR_CHAT && html`<${AvatarChat} cloud=${cloud} config=${cfg} name=${name}
+        onChange=${(next, newName) => { setCfg(normalize(next)); setName(newName); }} />`}
       <input class="input name-input" placeholder="角色名字" value=${name} maxlength="16"
         onInput=${e => setName(e.target.value)} />
       <div class="tabs-mini">

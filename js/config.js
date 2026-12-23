@@ -5,4 +5,6 @@
 window.TRIPPALS_CONFIG = {
   SUPABASE_URL: 'https://rwzixwtksffoudrzbydu.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_YzKWnXJr3qHKXZ67IDtcZg_FGnvDBNh',
+  // 聊天捏角色：會用到付費的 Claude API，照 README「聊天捏角色」設定好之後再改成 true
+  AVATAR_CHAT: false,
 };

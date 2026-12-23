@@ -208,6 +208,17 @@ textarea.input { resize: vertical; }
 .sticky-actions { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0; }
 .account { display: flex; flex-direction: column; gap: 10px; }
 
+.look-switch { margin: 12px 0 0; }
+.avatar-chat { background: #fff; border-radius: 18px; padding: 12px; margin-top: 12px; box-shadow: var(--shadow); }
+.chat-log { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.bubble { max-width: 85%; padding: 7px 12px; border-radius: 16px; font-size: .92rem; line-height: 1.5; overflow-wrap: anywhere; }
+.bubble.user { align-self: flex-end; background: var(--green); color: #fff; border-bottom-right-radius: 4px; }
+.bubble.assistant { align-self: flex-start; background: #f6f0e0; border-bottom-left-radius: 4px; }
+.bubble.error { align-self: flex-start; background: #ffe8e6; }
+.avatar-chat .chips { margin: 0 0 8px; overflow-x: auto; }
+.avatar-chat form { display: flex; gap: 8px; }
+.avatar-chat form .btn { flex: none; }
+
 /* ---------- 地圖 ---------- */
 .map-view { position: absolute; inset: 0; }
 .map-host { position: absolute; inset: 0; }

@@ -7,6 +7,8 @@
 | 需求 | 做法 |
 |---|---|
 | 1. 3D 角色＋地圖＋手機定位 | 自己搭配的 Q 版角色（髮型、眼睛、衣服、帽子、動物耳朵、眼鏡、背包、所有顏色），站在 **3D 建築地圖**上，跟著 GPS 走路（有走路動畫、會轉向）。可搜尋地點、規劃步行／自行車／開車路線，大眾運輸一鍵開地圖導航（中國大陸自動改用高德地圖，其他地區用 Google 地圖） |
+| 1.1 用聊天捏角色 | 直接說「短髮戴圓框眼鏡的背包客」「帽子換成黃色」，AI 會幫你搭配，可以復原。需要雲端模式並[另外設定](#聊天捏角色選填) |
+| 1.2 2D 紙片娃娃 | 角色可以切換成 3D 公仔或 2D 紙片，紙片也會在地圖上走路、轉身 |
 | 2. 同行人分享行程＋行蹤 | 用 6 碼邀請碼加入旅程；**行程**大家共享、一起編輯；**位置**每個人自己決定要不要分享（預設關閉，關掉後位置資料會立刻刪除） |
 | 3. 標註地點＋想逛/想買/想參觀 | 地圖上點 📌 或搜尋後「加入我的地點」，每個地點可新增「想逛／想買／想參觀」，支援文字、圖片、網址、打勾。**只有自己看得到** |
 | 4. 多次旅遊 | 旅程列表，可以建立、編輯、刪除多趟旅程，旅程結束後保留成「回憶」 |
@@ -99,6 +101,25 @@ npx vercel trip-pals --prod
 
 ---
 
+## 聊天捏角色（選填）
+
+使用者說的話 → Supabase Edge Function `avatar-chat` → Claude API → 回傳要改哪些造型。API key 只放在 Supabase 的 Secrets，**不要寫進 `js/config.js`**（那裡是公開的）。
+
+1. 到 https://platform.claude.com 建立 API key（需要儲值；和 claude.ai 的訂閱是分開計費的）。建議順便設定每月花費上限
+2. Supabase → **SQL Editor** 執行 [`supabase/migrations/006_avatar_chat.sql`](supabase/migrations/006_avatar_chat.sql)
+3. Supabase → **Edge Functions → Secrets**，新增：
+
+   | 名稱 | 內容 |
+   |---|---|
+   | `ANTHROPIC_API_KEY` | 剛剛的 API key |
+   | `AVATAR_MODEL`（選填） | 預設 `claude-opus-5-6`；想省錢可填 `claude-haiku-5-5` |
+   | `AVATAR_DAILY_LIMIT`（選填） | 每人每天可以聊幾句，預設 30 |
+
+4. Supabase → **Edge Functions → Deploy a new function → Via Editor**，名稱填 `avatar-chat`，把 [`supabase/functions/avatar-chat/index.ts`](supabase/functions/avatar-chat/index.ts) 整份貼上後部署
+5. 在這個函式的設定裡關閉「Verify JWT」（函式自己會檢查登入，沒登入的人不能用）
+
+---
+
 ## 資料庫更新紀錄
 
 如果你在某次更新**之前**就已經建立了 Supabase 專案，請到 Supabase → SQL Editor 依序執行還沒跑過的更新檔（每個只要執行一次）：
@@ -109,12 +130,13 @@ npx vercel trip-pals --prod
 | [`supabase/migrations/003_private_share.sql`](supabase/migrations/003_private_share.sql) | 用密碼把自己的地點 / 筆記分享給同行夥伴 |
 | [`supabase/migrations/004_itinerary_transport.sql`](supabase/migrations/004_itinerary_transport.sql) | 行程可以填寫交通方式 |
 | [`supabase/migrations/005_trip_tools.sql`](supabase/migrations/005_trip_tools.sql) | 記帳分帳、票券與訂位、旅行回憶 |
+| [`supabase/migrations/006_avatar_chat.sql`](supabase/migrations/006_avatar_chat.sql) | 聊天捏角色的每日次數限制 |
 
-新建立的專案請先執行 `schema.sql`，再依序執行 `migrations/` 裡的檔案（002、004、005 已包含在 schema.sql，可略過）。
+新建立的專案請先執行 `schema.sql`，再依序執行 `migrations/` 裡的檔案（002、004、005、006 已包含在 schema.sql，可略過）。
 
 ---
 
-## 使用的免費服務（都不需要 API key）
+## 使用的免費服務（都不需要 API key，只有選填的聊天捏角色例外）
 
 | 用途 | 服務 |
 |---|---|
@@ -143,6 +165,7 @@ trip-pals/
 │  ├─ main.js            App 主體、定位、同行人同步
 │  ├─ store.js           資料層（本機 IndexedDB / 雲端 Supabase 同一套 API）
 │  ├─ avatar.js          3D 角色產生器
+│  ├─ paper.js           2D 紙片娃娃（把 3D 角色拍成貼紙再組起來走路）
 │  ├─ map.js             3D 地圖 + 角色圖層
 │  ├─ geo.js             搜尋、路線、Google／高德地圖連結
 │  ├─ china.js           中國大陸範圍判斷（決定用高德還是 Google）
@@ -157,6 +180,7 @@ trip-pals/
 │  ├─ ui.js / consts.js  共用元件、常數
 │  └─ views/             各畫面
 ├─ supabase/schema.sql   雲端資料庫結構與權限
+├─ supabase/functions/   聊天捏角色的伺服器端程式
 ├─ manifest.webmanifest  PWA 設定
 └─ sw.js                 離線快取
 ```

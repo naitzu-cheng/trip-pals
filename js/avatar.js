@@ -7,6 +7,7 @@ import { hairGeometry, tieSpots, EAR } from './hair.js';
 import { headGeometries, maskGeometry, faceSurface, headSDF } from './sdf.js';
 
 export const DEFAULT_AVATAR = {
+  look: '3d',
   skin: '#ffe3d3',
   hair: '#7a4a35',
   hairStyle: 'bob',
@@ -48,7 +49,9 @@ export const PRESETS = {
   cat: { ...DEFAULT_AVATAR, hairStyle: 'bob', bangs: 'full', hair: '#e8857a', ears: 'cat', tail: 'cat', topStyle: 'shirt', top: '#ffd8a8', bottomStyle: 'pinafore', bottom: '#63e6be', shoeStyle: 'maryjane', shoes: '#ffd43b' },
 };
 
+// 新增選項時，也要加到 supabase/functions/avatar-chat/index.ts 的 OPTIONS，聊天捏角色才會認得
 export const OPTIONS = {
+  look: [['3d', '3D 公仔'], ['paper', '2D 紙片']],
   hairStyle: [['bob', '妹妹頭'], ['short', '短髮'], ['messy', '亂翹'], ['spiky', '刺蝟頭'], ['curly', '泡泡捲'], ['braids', '麻花辮'],
     ['ponytail', '高馬尾'], ['lowtail', '低馬尾'], ['sidetail', '側馬尾'], ['pigtails', '低雙馬尾'], ['buns', '雙丸子'], ['bun', '丸子頭'],
     ['long', '長髮'], ['wavy', '大波浪'], ['bald', '光頭']],
@@ -347,6 +350,7 @@ export function buildAvatar(cfg = {}) {
     if (k > 0.13) blinkAt = t + 2 + Math.random() * 3;
   };
   root.userData.update(0, false);
+  root.userData.parts = { body, legs, arms, head, face }; // 給 paper.js 拆成紙片用
   root.userData.config = c;
   return root;
 }

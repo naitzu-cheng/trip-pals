@@ -2,12 +2,12 @@
 // - App 本身（含所有 js）安裝時就先存好，離線也打得開
 // - 票券、回憶的圖片（Supabase 簽名網址）用「不含簽名」的網址存，離線也看得到
 // - 地圖圖磚、天氣、匯率等 API 不在這裡快取（資料另外存在 IndexedDB / localStorage）
-const CACHE = 'trippals-v22';
+const CACHE = 'trippals-v23';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'icon.svg', 'manifest.webmanifest', 'js/config.js',
-  'js/main.js', 'js/ui.js', 'js/store.js', 'js/consts.js', 'js/geo.js', 'js/china.js', 'js/amap-open.js', 'js/map.js', 'js/avatar.js', 'js/hair.js', 'js/sdf.js',
+  'js/main.js', 'js/ui.js', 'js/store.js', 'js/consts.js', 'js/geo.js', 'js/china.js', 'js/amap-open.js', 'js/map.js', 'js/avatar.js', 'js/paper.js', 'js/hair.js', 'js/sdf.js',
   'js/images.js', 'js/itin.js', 'js/money.js', 'js/weather.js', 'js/export.js',
-  'js/views/auth.js', 'js/views/avatar-editor.js', 'js/views/companions.js', 'js/views/itinerary.js', 'js/views/map-view.js',
+  'js/views/auth.js', 'js/views/avatar-editor.js', 'js/views/avatar-chat.js', 'js/views/companions.js', 'js/views/itinerary.js', 'js/views/map-view.js',
   'js/views/notes.js', 'js/views/places.js', 'js/views/trips.js', 'js/views/plan.js', 'js/views/expenses.js',
   'js/views/bookings.js', 'js/views/memories.js', 'js/scan.js',
   'js/views/import-pdf.js', 'js/pdf-import.js', 'js/placefind.js', 'js/hant.js',

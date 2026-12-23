@@ -169,7 +169,7 @@ function App() {
       <div class="page onboarding">
         <h1>歡迎來到 旅伴 🧳</h1>
         <p class="muted">先打造你的旅行角色吧！它會陪你在地圖上一起走。</p>
-        <${AvatarEditor} initial=${DEFAULT_AVATAR} onSave=${saveProfile} />
+        <${AvatarEditor} initial=${DEFAULT_AVATAR} cloud=${store.mode === 'cloud'} onSave=${saveProfile} />
       </div>`;
   }
 
@@ -190,7 +190,7 @@ function App() {
           <button class="icon-btn" onClick=${() => setScreen(trip ? 'trip' : 'trips')}>←</button>
           <div class="topbar-title">我的角色</div>
         </div>
-        <${AvatarEditor} initial=${profile.avatar} name=${profile.display_name} onSave=${saveProfile}
+        <${AvatarEditor} initial=${profile.avatar} name=${profile.display_name} cloud=${store.mode === 'cloud'} onSave=${saveProfile}
           onCancel=${() => setScreen(trip ? 'trip' : 'trips')} />
         <div class="card account">
           <div>${store.mode === 'cloud' ? `☁️ 雲端模式 · ${store.user.email}` : '📱 本機模式（資料只存在這個瀏覽器）'}</div>
